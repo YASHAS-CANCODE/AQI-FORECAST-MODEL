@@ -84,3 +84,4 @@ Since this project is completely client-side and self-contained, **it requires n
 1. Ensure you have a modern web browser installed (e.g., Chrome, Edge, Safari, Firefox).
 2. Simply double-click `index.html` to open it in your browser, or open it via a local file browser.
 3. Select different cities from the header dropdown to view their datasets, adjust the forecasting models and sliders on the **Forecasting Model** tab, or run simulated disaster events on the **Scenario Simulator** tab.
+INTERNID-CITS2508
