@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnviroCast - Air Quality Index Forecasting & Analytics</title>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js for beautiful charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- MathJax for rendering equations in Methodology -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <i class="fa-solid fa-wind brand-icon" style="font-size: 2.2rem; background: linear-gradient(135deg, var(--primary), #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                <h2 style="font-family: var(--font-heading); font-weight: 800; font-size: 1.8rem; letter-spacing: -0.5px; background: linear-gradient(to right, #ffffff, #9CA3AF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;">EnviroCast</h2>
+            </div>
+            <p class="login-subtitle">AQI Forecasting & Analytics Platform</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="username" placeholder="Username (admin)" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" placeholder="Password (admin123)" required>
+                    </div>
+                </div>
+                <div id="login-error" class="login-error-msg">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Invalid username or password.
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">Sign In</button>
+            </form>
+            <div class="login-footer">
+                <p>Demo Access &bull; User: <code>admin</code> | Pass: <code>admin123</code></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="app-wrapper" style="display: none;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <i class="fa-solid fa-wind brand-icon"></i>
+                <span class="brand-title">EnviroCast</span>
+            </div>
+            
+            <nav class="nav-links">
+                <a class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" data-view="forecast">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Forecasting Model</span>
+                </a>
+                <a class="nav-item" data-view="analytics">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    <span>Advanced Analytics</span>
+                </a>
+                <a class="nav-item" data-view="simulator">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Scenario Simulator</span>
+                </a>
+                <a class="nav-item" data-view="methodology">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Methodology</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-badge">
+                    <div class="user-avatar">I</div>
+                    <div class="user-info">
+                        <div class="user-name">Intern Submission</div>
+                        <div class="user-role">AQI Forecasting Project</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Content Header -->
+            <header class="content-header">
+                <div class="page-title-area">
+                    <h1 id="page-title">AQI Forecasting Dashboard</h1>
+                    <p id="page-description">Real-time analysis and predictive analytics for urban air quality.</p>
+                </div>
+                
+                <div class="header-controls">
+                    <div class="dropdown-container">
+                        <select id="city-selector" class="theme-select">
+                            <option value="delhi">New Delhi, India</option>
+                            <option value="newyork">New York, USA</option>
+                            <option value="london">London, UK</option>
+                            <option value="beijing">Beijing, China</option>
+                            <option value="sydney">Sydney, Australia</option>
+                        </select>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- VIEW: Dashboard -->
+            <section id="view-dashboard" class="view-panel active">
+                
+                <!-- Weather Widgets Row -->
+                <div class="weather-widgets-row">
+                    <div class="weather-widget">
+                        <div class="weather-widget-icon">
+                            <i class="fa-solid fa-temperature-half"></i>
+                        </div>
+                        <div class="weather-widget-info">
+                            <span class="weather-widget-label">Temperature</span>
+                            <span class="weather-widget-val" id="weather-temp">--°C</span>
+                        </div>
+                    </div>
+                    <div class="weather-widget">
+                        <div class="weather-widget-icon">
+                            <i class="fa-solid fa-droplet"></i>
+                        </div>
+                        <div class="weather-widget-info">
+                            <span class="weather-widget-label">Relative Humidity</span>
+                            <span class="weather-widget-val" id="weather-humidity">--%</span>
+                        </div>
+                    </div>
+                    <div class="weather-widget">
+                        <div class="weather-widget-icon">
+                            <i class="fa-solid fa-wind"></i>
+                        </div>
+                        <div class="weather-widget-info">
+                            <span class="weather-widget-label">Wind Speed</span>
+                            <span class="weather-widget-val" id="weather-wind">-- km/h</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dashboard Core Grid -->
+                <div class="grid-cols-3">
+                    
+                    <!-- Left: AQI Gauge Card -->
+                    <div class="card gauge-card">
+                        <span class="gauge-aqi-label">Current AQI</span>
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg" viewBox="0 0 200 120">
+                                <path class="gauge-track" d="M20,100 A80,80 0 0,1 180,100" />
+                                <path id="gauge-fill" class="gauge-fill" d="M20,100 A80,80 0 0,1 180,100" stroke="url(#gauge-gradient)" />
+                                <defs>
+                                    <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#10B981" />
+                                        <stop offset="25%" stop-color="#F59E0B" />
+                                        <stop offset="50%" stop-color="#F97316" />
+                                        <stop offset="75%" stop-color="#EF4444" />
+                                        <stop offset="100%" stop-color="#8B5CF6" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div id="gauge-needle" class="gauge-needle"></div>
+                            <div class="gauge-center-dot"></div>
+                        </div>
+                        <div class="gauge-value-display">
+                            <div id="aqi-value" class="gauge-aqi-val">--</div>
+                            <span id="aqi-category" class="gauge-aqi-category">Good</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Middle: Pollutants Breakdown -->
+                    <div class="card pollutants-card">
+                        <h3><i class="fa-solid fa-flask"></i> Pollutants Breakdown</h3>
+                        <div class="pollutants-grid">
+                            <!-- PM2.5 -->
+                            <div class="pollutant-box" id="pollutant-pm25">
+                                <span class="pollutant-name">PM<sub>2.5</sub></span>
+                                <div class="pollutant-value-row">
+                                    <span class="pollutant-val" id="val-pm25">--</span>
+                                    <span class="pollutant-unit">µg/m³</span>
+                                </div>
+                                <div class="pollutant-status-bar">
+                                    <div class="pollutant-status-fill" id="fill-pm25"></div>
+                                </div>
+                                <span class="pollutant-sub-aqi" id="aqi-pm25">AQI --</span>
+                            </div>
+                            <!-- PM10 -->
+                            <div class="pollutant-box" id="pollutant-pm10">
+                                <span class="pollutant-name">PM<sub>10</sub></span>
+                                <div class="pollutant-value-row">
+                                    <span class="pollutant-val" id="val-pm10">--</span>
+                                    <span class="pollutant-unit">µg/m³</span>
+                                </div>
+                                <div class="pollutant-status-bar">
+                                    <div class="pollutant-status-fill" id="fill-pm10"></div>
+                                </div>
+                                <span class="pollutant-sub-aqi" id="aqi-pm10">AQI --</span>
+                            </div>
+                            <!-- O3 -->
+                            <div class="pollutant-box" id="pollutant-o3">
+                                <span class="pollutant-name">O<sub>3</sub></span>
+                                <div class="pollutant-value-row">
+                                    <span class="pollutant-val" id="val-o3">--</span>
+                                    <span class="pollutant-unit">ppm</span>
+                                </div>
+                                <div class="pollutant-status-bar">
+                                    <div class="pollutant-status-fill" id="fill-o3"></div>
+                                </div>
+                                <span class="pollutant-sub-aqi" id="aqi-o3">AQI --</span>
+                            </div>
+                            <!-- NO2 -->
+                            <div class="pollutant-box" id="pollutant-no2">
+                                <span class="pollutant-name">NO<sub>2</sub></span>
+                                <div class="pollutant-value-row">
+                                    <span class="pollutant-val" id="val-no2">--</span>
+                                    <span class="pollutant-unit">ppb</span>
+                                </div>
+                                <div class="pollutant-status-bar">
+                                    <div class="pollutant-status-fill" id="fill-no2"></div>
+                                </div>
+                                <span class="pollutant-sub-aqi" id="aqi-no2">AQI --</span>
+                            </div>
+                            <!-- SO2 -->
+                            <div class="pollutant-box" id="pollutant-so2">
+                                <span class="pollutant-name">SO<sub>2</sub></span>
+                                <div class="pollutant-value-row">
+                                    <span class="pollutant-val" id="val-so2">--</span>
+                                    <span class="pollutant-unit">ppb</span>
+                                </div>
+                                <div class="pollutant-status-bar">
+                                    <div class="pollutant-status-fill" id="fill-so2"></div>
+                                </div>
+                                <span class="pollutant-sub-aqi" id="aqi-so2">AQI --</span>
+                            </div>
+                            <!-- CO -->
+                            <div class="pollutant-box" id="pollutant-co">
+                                <span class="pollutant-name">CO</span>
+                                <div class="pollutant-value-row">
+                                    <span class="pollutant-val" id="val-co">--</span>
+                                    <span class="pollutant-unit">ppm</span>
+                                </div>
+                                <div class="pollutant-status-bar">
+                                    <div class="pollutant-status-fill" id="fill-co"></div>
+                                </div>
+                                <span class="pollutant-sub-aqi" id="aqi-co">AQI --</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Health Advice -->
+                    <div class="card health-card">
+                        <div class="health-status-header">
+                            <div class="health-icon-box" id="health-icon-bg">
+                                <i class="fa-solid fa-face-smile" id="health-icon"></i>
+                            </div>
+                            <span class="health-title" id="health-title">Air Quality is Satisfactory</span>
+                        </div>
+                        <ul class="health-tips-list" id="health-tips">
+                            <li>Air quality is satisfactory, and air pollution poses little or no risk.</li>
+                            <li>It is a great day for outdoor physical activities.</li>
+                            <li>Keep doors and windows open for natural ventilation.</li>
+                        </ul>
+                    </div>
+                    
+                </div>
+                
+                <!-- Bottom: 30-Day Historical Trend -->
+                <div class="card">
+                    <div class="card-header flex-between">
+                        <h3><i class="fa-solid fa-chart-area"></i> 30-Day Historical Trend</h3>
+                        <div class="align-center">
+                            <span class="info-text">Select parameter:</span>
+                            <select id="trend-parameter" class="theme-select" style="padding: 0.4rem 2rem 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px;">
+                                <option value="aqi">Overall AQI</option>
+                                <option value="pm25">PM2.5 Concentration</option>
+                                <option value="pm10">PM10 Concentration</option>
+                                <option value="o3">Ozone (O3)</option>
+                                <option value="no2">Nitrogen Dioxide (NO2)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container-large">
+                        <canvas id="historicalChart"></canvas>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <!-- VIEW: Forecasting Model -->
+            <section id="view-forecast" class="view-panel">
+                
+                <div class="panel-grid">
+                    
+                    <!-- Left: Model Control Panel -->
+                    <div class="card model-config-panel">
+                        <h3><i class="fa-solid fa-gear"></i> Model Parameters</h3>
+                        
+                        <div class="form-group">
+                            <label>Forecasting Algorithm</label>
+                            <div class="btn-group">
+                                <button class="btn-model-select active" data-model="hw">Holt-Winters (Seasonal)</button>
+                                <button class="btn-model-select" data-model="holt">Holt's Linear Trend</button>
+                                <button class="btn-model-select" data-model="ses">Simple Exp Smoothing</button>
+                                <button class="btn-model-select" data-model="lr">Linear Regression (OLS)</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group slider-group" id="group-alpha">
+                            <div class="slider-header">
+                                <span class="slider-label">Alpha (Level Smoothing)</span>
+                                <span class="slider-val" id="val-alpha">0.20</span>
+                            </div>
+                            <input type="range" id="slider-alpha" min="0.01" max="0.99" step="0.01" value="0.20">
+                        </div>
+                        
+                        <div class="form-group slider-group" id="group-beta">
+                            <div class="slider-header">
+                                <span class="slider-label">Beta (Trend Smoothing)</span>
+                                <span class="slider-val" id="val-beta">0.10</span>
+                            </div>
+                            <input type="range" id="slider-beta" min="0.01" max="0.99" step="0.01" value="0.10">
+                        </div>
+                        
+                        <div class="form-group slider-group" id="group-gamma">
+                            <div class="slider-header">
+                                <span class="slider-label">Gamma (Seasonal Smoothing)</span>
+                                <span class="slider-val" id="val-gamma">0.15</span>
+                            </div>
+                            <input type="range" id="slider-gamma" min="0.01" max="0.99" step="0.01" value="0.15">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Forecast Horizon (Days)</span>
+                                <span class="slider-val" id="val-horizon">7</span>
+                            </div>
+                            <input type="range" id="slider-horizon" min="1" max="14" step="1" value="7">
+                        </div>
+                        
+                        <hr style="border: 0; border-top: 1px solid var(--border-color);">
+                        
+                        <!-- Model Performance Metrics -->
+                        <div class="model-performance">
+                            <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem;">Model Fit Performance</h4>
+                            <div class="stat-row">
+                                <span class="stat-label">Mean Absolute Error (MAE)</span>
+                                <span class="stat-val" id="metric-mae">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Root Mean Sq. Error (RMSE)</span>
+                                <span class="stat-val" id="metric-rmse">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Forecasting Visualizations -->
+                    <div class="card" style="height: 100%;">
+                        <div class="card-header flex-between">
+                            <h3><i class="fa-solid fa-chart-line"></i> Predictor Timeline</h3>
+                            <span class="info-text" id="model-badge">Holt-Winters Model (additive seasonality, cycle=24h)</span>
+                        </div>
+                        <div class="chart-container-large" style="height: 400px;">
+                            <canvas id="forecastChart"></canvas>
+                        </div>
+                        <p class="info-text" style="margin-top: 1rem; font-size: 0.75rem;">
+                            * The shaded area represents the 95% prediction interval (uncertainty envelope). Holt-Winters captures the strong 24-hour diurnal traffic cycle.
+                        </p>
+                    </div>
+                    
+                </div>
+                
+            </section>
+            
+            <!-- VIEW: Advanced Analytics -->
+            <section id="view-analytics" class="view-panel">
+                
+                <div class="grid-cols-2">
+                    
+                    <!-- Left: Weather Correlation Matrix -->
+                    <div class="card">
+                        <h3><i class="fa-solid fa-circle-nodes"></i> Weather vs Pollutants Correlation</h3>
+                        <p class="info-text" style="margin-bottom: 1.5rem;">
+                            Statistical Pearson correlation coefficient (\(r\)) calculated from the historical dataset. Strong negative values indicate dispersion, positive values indicate correlation.
+                        </p>
+                        
+                        <div class="corr-grid-wrapper">
+                            <div class="correlation-matrix" id="corr-matrix-container">
+                                <!-- Generated Dynamically -->
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; font-size: 0.7rem; color: var(--text-muted);">
+                            <span class="align-center"><span style="width: 10px; height: 10px; background-color: #ef4444; border-radius: 2px;"></span> Positive correlation (+1)</span>
+                            <span class="align-center"><span style="width: 10px; height: 10px; background-color: #3b82f6; border-radius: 2px;"></span> Negative dispersion (-1)</span>
+                            <span class="align-center"><span style="width: 10px; height: 10px; background-color: rgba(255,255,255,0.05); border-radius: 2px;"></span> Neutral (0)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Scatter Plot (Temp vs Ozone / Wind vs PM2.5) -->
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <h3><i class="fa-solid fa-chart-scatter"></i> Environmental Scatter Plots</h3>
+                            <select id="scatter-parameter" class="theme-select" style="font-size: 0.8rem; padding: 0.4rem 2rem 0.4rem 0.8rem;">
+                                <option value="wind_pm25">Wind Speed vs. PM2.5 (Dispersal)</option>
+                                <option value="temp_o3">Temperature vs. Ozone (Formation)</option>
+                                <option value="humidity_pm25">Humidity vs. PM2.5 (Condensation)</option>
+                            </select>
+                        </div>
+                        <div class="chart-container-medium">
+                            <canvas id="scatterChart"></canvas>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- Bottom: Diurnal Heatmap grid -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-calendar-days"></i> Diurnal Variation Heatmap (Hour of Day vs. Day of Week)</h3>
+                    <p class="info-text" style="margin-bottom: 1.5rem;">
+                        Aggregated hourly values representing traffic rush hours and atmospheric mixing shifts. Darker grids indicate peak pollution times.
+                    </p>
+                    
+                    <div class="diurnal-heatmap-wrapper">
+                        <div class="diurnal-hours-header" id="diurnal-hours-header">
+                            <!-- Generated Dynamically -->
+                        </div>
+                        <div id="diurnal-grid-container" style="display: flex; flex-direction: column; gap: 3px;">
+                            <!-- Generated Dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <!-- VIEW: Scenario Simulator -->
+            <section id="view-simulator" class="view-panel">
+                
+                <!-- Top Options -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-mask"></i> Environmental Scenario Settings</h3>
+                    <p class="info-text" style="margin-bottom: 1.5rem;">
+                        Simulate the historical impact of major structural anomalies or disasters. The forecast engine will dynamically adapt to these anomalous patterns.
+                    </p>
+                    
+                    <div class="simulator-options-grid">
+                        <div class="sim-card active" data-scenario="none">
+                            <div class="sim-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            <span class="sim-title">Normal Baseline</span>
+                            <span class="sim-desc">Standard seasonal trends and diurnal urban cycles.</span>
+                        </div>
+                        <div class="sim-card" data-scenario="wildfire">
+                            <div class="sim-icon" style="color: #F97316;"><i class="fa-solid fa-fire"></i></div>
+                            <span class="sim-title">Wildfire Event</span>
+                            <span class="sim-desc">Massive influx of PM2.5, PM10, and CO due to biomass burning.</span>
+                        </div>
+                        <div class="sim-card" data-scenario="lockdown">
+                            <div class="sim-icon" style="color: #3B82F6;"><i class="fa-solid fa-house-laptop"></i></div>
+                            <span class="sim-title">Traffic Lockdown</span>
+                            <span class="sim-desc">Significant drop in vehicles causing NO2 and particulate reduction.</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Dynamic Sim Sliders -->
+                    <div class="slider-grid">
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <span class="slider-label">Event Intensity / Efficiency</span>
+                                <span class="slider-val" id="val-sim-intensity">1.50</span>
+                            </div>
+                            <input type="range" id="slider-sim-intensity" min="0.1" max="3.0" step="0.1" value="1.50">
+                        </div>
+                    </div>
+                    
+                    <div class="sim-btn-container">
+                        <button class="btn btn-secondary" id="btn-reset-sim">Reset to Normal</button>
+                        <button class="btn btn-primary" id="btn-apply-sim">Inject Scenario</button>
+                    </div>
+                </div>
+                
+                <!-- Simulator Timeline Chart -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-chart-gantt"></i> What-If Trend Analysis</h3>
+                    <div class="chart-container-large" style="height: 380px;">
+                        <canvas id="simChart"></canvas>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <!-- VIEW: Methodology -->
+            <section id="view-methodology" class="view-panel">
+                
+                <div class="methodology-container">
+                    
+                    <!-- Section 1: AQI Science -->
+                    <div class="card methodology-section">
+                        <h2><i class="fa-solid fa-shield-virus"></i> Air Quality Index (AQI) Calculation</h2>
+                        <p>
+                            The Air Quality Index (AQI) is a tool used by government agencies to communicate to the public how polluted the air currently is or how polluted it is forecast to become. This project implements the standard <strong>US Environmental Protection Agency (US EPA)</strong> breakpoint equations.
+                        </p>
+                        <p>
+                            For each pollutant (PM2.5, PM10, O3, NO2, SO2, CO), a sub-index is calculated using linear interpolation:
+                        </p>
+                        <div class="equation-block">
+                            $$I_p = \frac{I_{Hi} - I_{Lo}}{BP_{Hi} - BP_{Lo}} \cdot (C_p - BP_{Lo}) + I_{Lo}$$
+                        </div>
+                        <p>
+                            Where:
+                        </p>
+                        <ul class="methodology-list" style="list-style: none;">
+                            <li>\(I_p\) = The Index for pollutant \(p\).</li>
+                            <li>\(C_p\) = The concentration of pollutant \(p\).</li>
+                            <li>\(BP_{Hi}\) = The breakpoint concentration that is \(\ge C_p\).</li>
+                            <li>\(BP_{Lo}\) = The breakpoint concentration that is \(\le C_p\).</li>
+                            <li>\(I_{Hi}\) = The AQI value corresponding to \(BP_{Hi}\).</li>
+                            <li>\(I_{Lo}\) = The AQI value corresponding to \(BP_{Lo}\).</li>
+                        </ul>
+                        <p>
+                            The overall AQI is the maximum of the individual sub-indices:
+                        </p>
+                        <div class="equation-block">
+                            $$AQI = \max(I_{PM2.5}, I_{PM10}, I_{O3}, I_{NO2}, I_{SO2}, I_{CO})$$
+                        </div>
+                    </div>
+                    
+                    <!-- Section 2: Forecasting Algorithms -->
+                    <div class="card methodology-section">
+                        <h2><i class="fa-solid fa-calculator"></i> Forecasting Algorithms</h2>
+                        
+                        <h3 style="font-family: var(--font-heading); margin: 1rem 0 0.5rem 0; font-size: 1.1rem; color: #ffffff;">1. Simple Exponential Smoothing (SES)</h3>
+                        <p>
+                            Suitable for forecasting data with no clear trend or seasonal patterns. It estimates the level of the series at time \(t\) as a weighted average of the current value and the previous forecast:
+                        </p>
+                        <div class="equation-block">
+                            $$L_t = \alpha Y_t + (1 - \alpha) L_{t-1}$$
+                        </div>
+                        <p>
+                            Where \(\alpha\) is the level smoothing factor (\(0 < \alpha < 1\)). The forecast is a flat line: \(\hat{Y}_{t+h|t} = L_t\).
+                        </p>
+                        
+                        <h3 style="font-family: var(--font-heading); margin: 1.5rem 0 0.5rem 0; font-size: 1.1rem; color: #ffffff;">2. Holt's Linear Trend (Double Smoothing)</h3>
+                        <p>
+                            Extends SES to allow for forecasting data with a trend. It adds a trend equation \(T_t\):
+                        </p>
+                        <div class="equation-block">
+                            $$L_t = \alpha Y_t + (1 - \alpha) (L_{t-1} + T_{t-1})$$
+                            $$T_t = \beta (L_t - L_{t-1}) + (1 - \beta) T_{t-1}$$
+                        </div>
+                        <p>
+                            Where \(\beta\) is the trend smoothing factor. The forecast grows linearly: \(\hat{Y}_{t+h|t} = L_t + h \cdot T_t\).
+                        </p>
+                        
+                        <h3 style="font-family: var(--font-heading); margin: 1.5rem 0 0.5rem 0; font-size: 1.1rem; color: #ffffff;">3. Holt-Winters Additive Method (Triple Smoothing)</h3>
+                        <p>
+                            Designed for data showing both a trend and seasonal variation (in our case, a diurnal cycle of \(p = 24\) hours). It adds a seasonal equation \(S_t\):
+                        </p>
+                        <div class="equation-block">
+                            $$L_t = \alpha (Y_t - S_{t-p}) + (1 - \alpha)(L_{t-1} + T_{t-1})$$
+                            $$T_t = \beta (L_t - L_{t-1}) + (1 - \beta) T_{t-1}$$
+                            $$S_t = \gamma (Y_t - L_{t-1} - T_{t-1}) + (1 - \gamma) S_{t-p}$$
+                        </div>
+                        <p>
+                            Where \(\gamma\) is the seasonal smoothing factor. The forecast is modeled as:
+                        </p>
+                        <div class="equation-block">
+                            $$\hat{Y}_{t+h|t} = L_t + h \cdot T_t + S_{t+h-p(k+1)}$$
+                        </div>
+                        <p>
+                            Where \(k\) is the integer part of \(\frac{h-1}{p}\). This model yields superior performance in capturing traffic-heavy rush hour pollution profiles.
+                        </p>
+                    </div>
+                    
+                </div>
+                
+            </section>
+            
+        </main>
+        
+    </div>
+
+    <!-- Application scripts -->
+    <script src="data.js"></script>
+    <script src="forecast.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
